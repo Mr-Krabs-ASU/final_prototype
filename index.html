@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce Interactive Prototype</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;padding:10px;background:#fff;color:#000}
+header{border-bottom:1px solid #999;padding-bottom:10px;margin-bottom:10px}
+.logo{font-weight:bold;font-size:20px;cursor:pointer;margin-right:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.card{border:1px solid #999;padding:5px;cursor:pointer;position:relative}
+.card .img{text-align:center;background:#eee;position:relative}
+.card.is-sold .img svg{opacity:.5}
+.sold-banner{position:absolute;top:5px;left:0;background:#888;color:#fff;font-size:12px;padding:2px 6px}
+.sub{color:#555;font-size:13px}
+.price{font-weight:bold}
+.panel{border:1px solid #999;padding:10px;margin-bottom:10px}
+.detail{display:flex;flex-wrap:wrap;gap:20px}
+.detail>div{flex:1;min-width:250px}
+.detail .img{background:#eee;text-align:center;position:relative}
+.row{display:flex;justify-content:space-between}
+.total{border-top:1px solid #999;font-weight:bold;margin-top:5px;padding-top:5px}
+.pager{margin:15px 0 5px}
+.pager span{margin:0 10px}
+#wrap{display:flex;gap:10px;align-items:flex-start}
+#app{flex:1;min-width:0}
+#cart{width:240px;flex:none;border:1px solid #999;padding:10px;position:sticky;top:10px}
+#cart h2{margin:0 0 10px;font-size:18px}
+.citem{border-bottom:1px solid #ccc;padding:5px 0}
+@media (max-width:640px){#wrap{flex-direction:column;align-items:stretch}#cart{width:auto;position:static}}
+</style>
+</head>
+<body>
+<header>
+<span class="logo" id="logo">second rings</span>
+<form id="sf" style="display:inline"><input type="text" id="q" size="60" placeholder="Start searching for your next find with band color or gemstone!"> <button type="submit">Search</button></form>
+<button type="button" id="cartbtn">Cart (0)</button>
+</header>
+<div id="wrap">
+<aside id="cart" hidden></aside>
+<main id="app"></main>
+</div>
+
+<script>
+const items=[
+{id:1,name:"Sterling silver sapphire ring",size:9,price:19,cond:"Good",ship:0,sold:true,stone:"#2748c8"},
+{id:2,name:"Silver ring with blue sapphire",size:9.5,price:34,cond:"Like new",ship:0,stone:"#1f5fd1"},
+{id:3,name:"925 silver sapphire solitaire",size:9,price:42,cond:"Good",ship:6,stone:"#2f3fae"},
+{id:4,name:"Sapphire halo ring, silver",size:10,price:47,cond:"New",ship:0,stone:"#3a6fe0"},
+{id:5,name:"Vintage sapphire silver band",size:9,price:65,cond:"New",ship:4,sold:true,stone:"#1a3fa0"},
+{id:6,name:"Dainty sapphire silver ring",size:7,price:22,cond:"Good",ship:5,stone:"#2c52c9"},
+{id:7,name:"Sapphire cluster ring, silver",size:6.5,price:38,cond:"Like new",ship:0,stone:"#2b6bd6"},
+{id:8,name:"Sapphire silver cocktail ring",size:9,price:85,cond:"New",ship:0,stone:"#1c3a99"},
+{id:9,name:"Blue sapphire silver stacker",size:8,price:29,cond:"Good",ship:4,stone:"#3359c4"},
+{id:10,name:"Blue costume jewelry",size:9,price:5.5,cond:"Good",ship:0,stone:"#1c3a99"},
+{id:11,name:"Thin dainty silver ring with light blue gem",size:7.5,price:10,cond:"New",ship:3,stone:"#778ebd"},
+{id:12,name:"Silver stacked ring",size:9,price:25,cond:"Like new",ship:3,sold:true,stone:"#edf3ff"},
+{id:13,name:"Genuine gold ruby solitaire ring",size:7,price:120,cond:"Like new",ship:0,stone:"#c0143c",band:"#d4af37"},
+{id:14,name:"Emerald cocktail ring",size:8,price:95,cond:"New",ship:0,stone:"#0f8a5f",band:"#e0a899"},
+{id:15,name:"Amethyst purple stone ring, sterling silver",size:9,price:38,cond:"Good",ship:4,stone:"#8e5bd0"},
+{id:16,name:"Topaz with gold-tone ring",size:10,price:45,cond:"Good",ship:0,stone:"#f2a93b",band:"#d4af37"},
+{id:17,name:"Citrine dome ring",size:6,price:18,cond:"Good",ship:3,stone:"#f4c542",band:"#b87333"},
+{id:18,name:"Opal inlay ring silver band",size:9.5,price:52,cond:"Like new",ship:0,stone:"#cfe8ee"},
+{id:19,name:"Garnet red stone ring, rose gold plated",size:5.5,price:27,cond:"Good",ship:4,stone:"#7a1626",band:"#e0a899"},
+{id:20,name:"Peridot green ring, gold plated",size:9,price:33,cond:"New",ship:3,stone:"#9acd32",band:"#d4af37"},
+{id:21,name:"Aquamarine pale blue ring",size:7,price:140,cond:"Like new",ship:0,sold:true,stone:"#7fd4d0",band:"#e8e8ee"},
+{id:22,name:"Genuine turquoise southwestern ring",size:9,price:44,cond:"Good",ship:0,stone:"#30b8c0"},
+{id:23,name:"Pink gem ring rose gold band",size:6,price:78,cond:"New",ship:0,stone:"#f4b8c0",band:"#e0a899"},
+{id:24,name:"Cubic zirconia solitaire ring",size:8,price:24,cond:"New",ship:3,stone:"#f2f6ff",band:"#dfe3ea"},
+{id:25,name:"Black gem ring, stainless steel",size:11,price:31,cond:"New",ship:0,sold:true,stone:"#222222",band:"#4a4a4a"},
+{id:26,name:"Real pearl cocktail ring with 17k gold band",size:7.5,price:56,cond:"Like new",ship:0,stone:"#f5efe6",band:"#d4af37"},
+{id:27,name:"Purple-blue tanzenite ring, silver",size:8.5,price:88,cond:"New",ship:0,stone:"#5b4bc4"},
+{id:28,name:"Black titanium ring dark aesthetic",size:10,price:26,cond:"New",ship:0,stone:"#3a3a3a",band:"#2b2b2b"},
+{id:29,name:"Copper wrap ring with malachite",size:9,price:21,cond:"Good",ship:3,stone:"#1f7a4d",band:"#b87333"},
+{id:30,name:"Rose gold ring with pink gem",size:6.5,price:15,cond:"Good",ship:3,stone:"#f7c6d0",band:"#e0a899"},
+{id:31,name:"Red gem ring sterling silver",size:9,price:36,cond:"Good",ship:4,stone:"#e2553f"},
+{id:32,name:"Blue topaz gold ring",size:9,price:62,cond:"Like new",ship:0,stone:"#4aa8f0",band:"#d4af37"},
+{id:33,name:"Alexandrite color-change ring silver band",size:7,price:49,cond:"New",ship:0,stone:"#5e9c8f"},
+{id:34,name:"Lapis lazuli ring, gold plated",size:8,price:29,cond:"Good",ship:3,stone:"#26418f",band:"#d4af37"},
+{id:35,name:"Some kinda gem ring with orange band",size:11.5,price:23,cond:"Good",ship:4,stone:"#7a6a58",band:"#8c6b3f"},
+{id:36,name:"GENUINE GREEN JADE RING!! BUY WHILE YOU CAN",size:9,price:41,cond:"Like new",ship:0,sold:true,stone:"#4fae7b"},
+{id:37,name:"Yellow gold diamond band ring",size:6,price:210,cond:"New",ship:0,sold:true,stone:"#f2f6ff",band:"#d4af37"},
+{id:38,name:"Dainty blue sapphire ring with 18k gold band",size:9,price:95.9,cond:"Like new",ship:0,stone:"#1a3fa0",band:"#d4af37"},
+{id:39,name:"Pink sapphire ring",size:8.5,price:35,cond:"Like new",ship:1,sold:true,stone:"#e88bc6",band:"#e0a899"},
+{id:40,name:"Dark blue star sapphire sterling silver ring",size:10,price:120,cond:"New",ship:0,stone:"#1c1b5c"}];
+const PER=8;
+const S={view:"home",q:"",f:{size:"any",price:"any",cond:"any",status:"any",sort:"match"},changes:0,afterSold:false,scene:1,sel:null,page:0,cart:[],cartOpen:false,order:[]};
+const $=s=>document.querySelector(s);
+const ring=(c,b)=>`<svg viewBox="0 0 120 120" width="70%" role="img" aria-label="Ring photo placeholder"><circle cx="60" cy="72" r="32" fill="none" stroke="${b||'#c9ced8'}" stroke-width="9"/><circle cx="60" cy="72" r="32" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="2" stroke-dasharray="3 5"/><path d="M48 38 60 24 72 38 66 48H54Z" fill="${c}" stroke="#000" stroke-opacity=".25" stroke-width="1"/><path d="M48 38h24M54 48h12" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/></svg>`;
+function setScene(n){S.scene=n}
+const STOP=new Set(["size","a","an","the","and","for","with","in","of", "ring"]);
+function kw(q){return q.toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w&&!STOP.has(w)&&!/^\d{1,2}(\.\d)?$/.test(w))}
+function hits(i,k){const t=i.name.toLowerCase().split(/[^a-z0-9]+/);return k.filter(w=>{const s=w.replace(/s$/,"");return t.some(x=>x.replace(/s$/,"")===s||x.startsWith(s))}).length}
+function anyMatch(){const k=kw(S.q);return items.some(i=>hits(i,k)>0)}
+function results(){const k=kw(S.q),sc={};items.forEach(i=>sc[i.id]=hits(i,k));
+let r=items.filter(i=>sc[i.id]>0&&(S.f.size==="any"||i.size>=9)&&(S.f.price==="any"||i.price<+S.f.price)&&(S.f.cond==="any"||i.cond===S.f.cond)&&(S.f.status==="any"||(S.f.status==="sold")===!!i.sold));
+r=S.f.sort==="low"?r.slice().sort((a,b)=>a.price-b.price):r.slice().sort((a,b)=>sc[b.id]-sc[a.id]);return r}
+
+/* ---------- cart ---------- */
+const inCart=id=>S.cart.includes(id);
+const cartItems=()=>S.cart.map(id=>items.find(x=>x.id===id));
+function syncButtons(){document.querySelectorAll("[data-add]").forEach(b=>{const c=inCart(+b.dataset.add);b.disabled=c;b.textContent=c?"In cart":"Add to cart"})}
+function bindAdd(){document.querySelectorAll("[data-add]").forEach(b=>b.onclick=e=>{e.stopPropagation();addCart(+b.dataset.add)});syncButtons()}
+function addCart(id){const i=items.find(x=>x.id===id);if(!i||i.sold||inCart(id))return;S.cart.push(id);S.cartOpen=true;renderCart();syncButtons()}
+function removeCart(id){S.cart=S.cart.filter(x=>x!==id);renderCart();syncButtons()}
+function renderCart(){
+$("#cartbtn").textContent=`Cart (${S.cart.length})`;
+const c=$("#cart"),its=cartItems(),sub=its.reduce((s,i)=>s+i.price,0);
+c.hidden=!S.cartOpen;
+c.innerHTML=`<h2>Your cart</h2>`+(its.length?its.map(i=>`<div class="citem"><div>${i.name}</div><div class="sub">Size ${i.size} · ${i.cond}</div><div class="row"><span class="price">$${i.price.toFixed(2)}</span><button data-rm="${i.id}">Remove</button></div></div>`).join("")+`<div class="row total"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><p><button id="cohk">Checkout</button> <button id="cclose">Close</button></p>`:`<p class="sub">Your cart is empty.</p><p><button id="cclose">Close</button></p>`);
+c.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>removeCart(+b.dataset.rm));
+const ck=$("#cohk");if(ck)ck.onclick=checkout;
+$("#cclose").onclick=()=>{S.cartOpen=false;renderCart()}}
+$("#cartbtn").onclick=()=>{S.cartOpen=!S.cartOpen;renderCart()};
+
+/* ---------- screens ---------- */
+function home(){S.view="home";$("#app").innerHTML="";$("#q").focus()}
+function list(){S.view="list";
+if(!anyMatch()){$("#app").innerHTML=`<p>No results match prompt</p>`;return}
+const r=results(),total=r.length,pages=Math.max(1,Math.ceil(total/PER));
+S.page=Math.min(S.page,pages-1);
+const from=S.page*PER,shown=r.slice(from,from+PER);
+const sel=(k,opts)=>`<select data-k="${k}" id="f-${k}">${opts.map(o=>`<option value="${o[0]}" ${S.f[k]==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+const foot=total?`<div class="pager"><button id="pv" ${S.page===0?"disabled":""}>Previous</button><span>Page ${S.page+1} of ${pages}</span><button id="nx" ${S.page>=pages-1?"disabled":""}>Next</button></div><p>Showing ${from+1}-${from+shown.length} out of ${total} listings</p>`:"";
+$("#app").innerHTML=`<p>
+Size: ${sel("size",[["any","Any size"],["9","9 and up"]])}
+Price: ${sel("price",[["any","Any price"],["25","Under $25"],["50","Under $50"]])}
+Condition: ${sel("cond",[["any","Any"],["New","New"],["Like new","Like new"],["Good","Good"]])}
+Status: ${sel("status",[["any","All"],["sale","For sale"],["sold","Sold"]])}
+Sort: ${sel("sort",[["match","Best match"],["low","Lowest price"]])}</p>
+<p>${total} results for “${esc(S.q)}”</p>
+<div class="grid">${shown.map(i=>`<div class="card${i.sold?' is-sold':''}" data-id="${i.id}"><div class="img">${ring(i.stone,i.band)}${i.sold?'<span class="sold-banner">Sold</span>':''}</div><div class="price">$${i.price}</div><div>${i.name}</div><div class="sub">Size ${i.size} · ${i.cond}</div><p style="margin:5px 0 0">${i.sold?'<button disabled>Sold</button>':`<button data-add="${i.id}">Add to cart</button>`}</p></div>`).join("")||'<p>No listings match these filters. Remove one filter to see more.</p>'}</div>${foot}`;
+document.querySelectorAll("select").forEach(s=>s.onchange=e=>{const k=e.target.dataset.k;S.f[k]=e.target.value;S.page=0;
+S.changes++;if(S.afterSold)setScene(5);else setScene(S.changes>=2?3:2);list()});
+document.querySelectorAll(".card").forEach(c=>c.onclick=e=>{if(e.target.closest("button"))return;detail(+c.dataset.id)});
+bindAdd();
+const pv=$("#pv"),nx=$("#nx");
+if(pv)pv.onclick=()=>{S.page--;list();window.scrollTo(0,0)};
+if(nx)nx.onclick=()=>{S.page++;list();window.scrollTo(0,0)}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function detail(id){const i=items.find(x=>x.id===id);S.sel=i;S.view="detail";
+if(i.sold){S.afterSold=true;setScene(4)}
+$("#app").innerHTML=`<p><button id="bk">Back to results</button></p><div class="detail"><div class="img">${ring(i.stone,i.band)}${i.sold?'<span class="sold-banner">Sold</span>':''}</div><div>
+<h2>${i.name}</h2><h3>$${i.price}</h3>
+<p class="sub">Size ${i.size} · ${i.cond}</p>
+${i.sold?'<p><b>This item is no longer available. Go back to the results to find a similar ring.</b></p><button disabled>Sold</button>':`<p>Genuine gemstone set in a quality band.</p><button data-add="${i.id}">Add to cart</button>`}
+</div></div>`;
+$("#bk").onclick=list;bindAdd()}
+function checkout(){if(!S.cart.length)return;S.view="checkout";setScene(6);S.cartOpen=false;renderCart();
+const its=cartItems(),sub=its.reduce((s,i)=>s+i.price,0),ship=its.reduce((s,i)=>s+i.ship,0),tax=+(sub*.086).toFixed(2),tot=sub+ship+tax;S.total=tot;S.order=its;
+$("#app").innerHTML=`<p><button id="bk">Back to results</button></p><div class="detail"><div class="panel"><h2>Checkout</h2>
+<p><b>Ship to</b><br>Real Person, 123 Street, City, State 00001</p><p><b>Pay with</b><br>Card ending 4242</p>
+<p class="sub">Prototype only. No real payment is taken.</p></div>
+<div class="panel"><h2>Order summary</h2>${its.map(i=>`<div class="row"><span>${i.name} (size ${i.size})</span><span>$${i.price.toFixed(2)}</span></div>`).join("")}
+<div class="row total"><span>Items</span><span>$${sub.toFixed(2)}</span></div>
+<div class="row"><span>Shipping</span><span>${ship?'$'+ship.toFixed(2):'Free'}</span></div>
+<div class="row"><span>Estimated tax</span><span>$${tax.toFixed(2)}</span></div><div class="row total"><span>Total</span><span>$${tot.toFixed(2)}</span></div>
+<p><button id="po">Place order</button></p></div></div>`;
+$("#bk").onclick=list;$("#po").onclick=confirmation}
+function confirmation(){S.view="done";setScene(7);const its=S.order;
+S.cart=[];renderCart();
+$("#app").innerHTML=`<div class="panel"><h2>Order placed</h2>
+<p class="sub">Order #MK-48213 · Total $${S.total.toFixed(2)}</p><p>${its.map(i=>`${i.name} (size ${i.size})`).join("<br>")}</p><p>${its.length===1?"This item ships":"These items ship"} to City, State. A confirmation email is on its way!</p>
+<button id="again">Start over</button></div>`;$("#again").onclick=reset}
+function reset(){S.f={size:"any",price:"any",cond:"any",status:"any",sort:"match"};S.changes=0;S.afterSold=false;S.q="";S.page=0;S.cart=[];S.cartOpen=false;renderCart();$("#q").value="";setScene(1);home()}
+$("#sf").onsubmit=e=>{e.preventDefault();S.q=$("#q").value.trim();if(!S.q){$("#q").placeholder="Enter a keyword, such as “sapphire silver ring size 9”";return}
+S.page=0;
+if(S.view==="home"||S.scene>=6){S.f={size:"any",price:"any",cond:"any",status:"any",sort:"match"};S.changes=0;S.afterSold=false;setScene(1)}list()};
+$("#logo").onclick=reset;
+setScene(1);renderCart();home();
+</script>
+</body>
+</html>
